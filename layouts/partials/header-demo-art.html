@@ -1,76 +1,74 @@
-{{ $kind := .id }}
-{{ $palette := slice "#08306b" "#2171b5" "#6baed6" "#c6dbef" "#f7f7f7" "#fcbba1" "#fb6a4a" "#cb181d" "#67000d" }}
-{{ $colours := slice 0 1 0 2 1 0 1 2 0 1 2 1 3 1 2 3 2 1 3 2 4 3 2 3 4 3 5 4 3 5 4 5 6 5 4 6 5 7 6 5 7 6 8 7 6 8 7 8 }}
+{{- $kind := .id }}
+{{- $palette := slice "#08306b" "#2171b5" "#6baed6" "#c6dbef" "#f7f7f7" "#fcbba1" "#fb6a4a" "#cb181d" "#67000d" }}
+{{- $colours := slice 0 1 0 2 1 0 1 2 0 1 2 1 3 1 2 3 2 1 3 2 4 3 2 3 4 3 5 4 3 5 4 5 6 5 4 6 5 7 6 5 7 6 8 7 6 8 7 8 }}
 <svg viewBox="0 0 {{ if eq $kind "mosaic" }}30720{{ else }}1000{{ end }} 200" preserveAspectRatio="{{ if eq $kind "mosaic" }}xMinYMid meet{{ else }}none{{ end }}" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  {{ if eq $kind "silk" }}
-    {{ range $i, $colour := $colours }}
-      {{ $x := mul $i (div 1000.0 48) }}
-      {{ $right := add $x 20.2 }}
+  {{- if eq $kind "silk" }}
+    {{- range $i, $colour := $colours }}
+      {{- $x := mul $i (div 1000.0 48) }}
+      {{- $right := add $x 20.2 }}
       <path fill="{{ index $palette $colour }}" d="M {{ $x }} -20 C {{ add $x 14 }} 60 {{ sub $x 14 }} 140 {{ $x }} 220 L {{ $right }} 220 C {{ sub $right 14 }} 140 {{ add $right 14 }} 60 {{ $right }} -20 Z" />
-    {{ end }}
-  {{ else if eq $kind "tide" }}
-    {{ range $i, $colour := $colours }}
-      {{ $height := add 85 (mul 45 (math.Sin (mul $i 0.25))) }}
+    {{- end }}
+  {{- else if eq $kind "tide" }}
+    {{- range $i, $colour := $colours }}
+      {{- $height := add 85 (mul 45 (math.Sin (mul $i 0.25))) }}
       <rect x="{{ add (mul $i (div 1000.0 48)) 3 }}" y="{{ sub 186 $height }}" width="14.8" height="{{ $height }}" rx="3" fill="{{ index $palette $colour }}" />
-    {{ end }}
-  {{ else if eq $kind "mosaic" }}
-    {{/* Illustrative 1990-2021 anomalies in tenths of a degree, not climate observations. */}}
-    {{ $baselines := slice 8 10 12 14 16 18 }}
-    {{ $yearChanges := slice -16 -14 -15 -11 -13 -10 -9 -11 -8 -5 -7 -4 -2 -3 1 0 2 1 4 5 3 7 6 9 10 8 12 13 11 15 14 16 }}
-    {{/* Share the colour pattern; each section has its own visible-cell path. */}}
+    {{- end }}
+  {{- else if eq $kind "mosaic" }}
+    {{- /* Illustrative 1990-2021 anomalies in tenths of a degree, not climate observations. */}}
+    {{- $yearChanges := slice -16 -14 -15 -11 -13 -10 -9 -11 -8 -5 -7 -4 -2 -3 1 0 2 1 4 5 3 7 6 9 10 8 12 13 11 15 14 16 }}
+    {{- /* Share the colour pattern; each section has its own visible-cell path. */}}
     <defs>
       <pattern id="header-mosaic-tiles" width="960" height="200" patternUnits="userSpaceOnUse">
-        {{ range $row, $baseline := $baselines }}
-          {{ range $column, $yearChange := $yearChanges }}
-            {{ $changeTenths := add $yearChange (sub $row 2) }}
-            {{ $temperature := div (add (mul $baseline 10) $changeTenths) 10.0 }}
-            {{/* Interpolate the diverging palette from -2 to +2 degrees; zero is neutral. */}}
-            {{ $position := div (add $changeTenths 20) 5.0 }}
-            {{ $lower := int (math.Floor $position) }}
-            {{ $upper := int (math.Min (add $lower 1) 8) }}
-            {{ $fraction := sub $position $lower }}
-            {{ $rgb := slice }}
-            {{ range $offset := slice 1 3 5 }}
-              {{ $start := int (printf "0x%s" (substr (index $palette $lower) $offset 2)) }}
-              {{ $end := int (printf "0x%s" (substr (index $palette $upper) $offset 2)) }}
-              {{ $rgb = $rgb | append (int (math.Round (add $start (mul (sub $end $start) $fraction)))) }}
-            {{ end }}
-            {{ $fill := printf "rgb(%d,%d,%d)" (index $rgb 0) (index $rgb 1) (index $rgb 2) }}
-            <rect data-column="{{ $column }}" data-row="{{ $row }}" data-year="{{ add 1990 $column }}" data-month-start="{{ add (mul $row 2) 1 }}" data-month-end="{{ mul (add $row 1) 2 }}" data-temperature-celsius="{{ $temperature }}" data-baseline-celsius="{{ $baseline }}" data-change-celsius="{{ div $changeTenths 10.0 }}" x="{{ add (mul $column 30) 2 }}" y="{{ add (mul $row 30) 12 }}" width="26" height="26" rx="2" fill="{{ $fill }}" />
-          {{ end }}
-        {{ end }}
+        {{- range $row := seq 0 5 }}
+          {{- range $column, $yearChange := $yearChanges }}
+            {{- $changeTenths := add $yearChange (sub $row 2) }}
+            {{- /* Interpolate the diverging palette from -2 to +2 degrees; zero is neutral. */}}
+            {{- $position := div (add $changeTenths 20) 5.0 }}
+            {{- $lower := int (math.Floor $position) }}
+            {{- $upper := int (math.Min (add $lower 1) 8) }}
+            {{- $fraction := sub $position $lower }}
+            {{- $rgb := slice }}
+            {{- range $offset := slice 1 3 5 }}
+              {{- $start := int (printf "0x%s" (substr (index $palette $lower) $offset 2)) }}
+              {{- $end := int (printf "0x%s" (substr (index $palette $upper) $offset 2)) }}
+              {{- $rgb = $rgb | append (int (math.Round (add $start (mul (sub $end $start) $fraction)))) }}
+            {{- end }}
+            {{- $fill := printf "rgb(%d,%d,%d)" (index $rgb 0) (index $rgb 1) (index $rgb 2) }}
+            <rect x="{{ add (mul $column 30) 2 }}" y="{{ add (mul $row 30) 12 }}" width="26" height="26" rx="2" fill="{{ $fill }}" />
+          {{- end }}
+        {{- end }}
       </pattern>
     </defs>
-    {{ range $section := seq 0 31 }}
-      {{ $phase := mul $section 2.4 }}
-      {{ $cells := slice }}
-      {{ range $row := seq 0 5 }}
-        {{ $rowWave := math.Cos (add (sub (mul $row 0.8) $phase) (mul $section 0.37)) }}
-        {{ range $column := seq 0 31 }}
-          {{ if gt (add (math.Sin (add (mul $column 0.28) $phase)) $rowWave) -0.35 }}
-            {{ $cells = $cells | append (printf "M%d %dh30v30h-30z" (mul $column 30) (add (mul $row 30) 10)) }}
-          {{ end }}
-        {{ end }}
-      {{ end }}
+    {{- range $section := seq 0 31 }}
+      {{- $phase := mul $section 2.4 }}
+      {{- $cells := slice }}
+      {{- range $row := seq 0 5 }}
+        {{- $rowWave := math.Cos (add (sub (mul $row 0.8) $phase) (mul $section 0.37)) }}
+        {{- range $column := seq 0 31 }}
+          {{- if gt (add (math.Sin (add (mul $column 0.28) $phase)) $rowWave) -0.35 }}
+            {{- $cells = $cells | append (printf "M%d %dh30v30h-30z" (mul $column 30) (add (mul $row 30) 10)) }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
       <path data-section="{{ $section }}" transform="translate({{ mul $section 960 }} 0)" d="{{ delimit $cells "" }}" fill="url(#header-mosaic-tiles)" />
-    {{ end }}
-  {{ else if eq $kind "lens" }}
-    {{ range $i, $colour := $colours }}
+    {{- end }}
+  {{- else if eq $kind "lens" }}
+    {{- range $i, $colour := $colours }}
       <rect x="{{ mul $i (div 1000.0 48) }}" y="0" width="21.2" height="200" fill="{{ index $palette $colour }}" />
-    {{ end }}
-  {{ else if eq $kind "contours" }}
-    {{ range $i, $colour := $palette }}
-      {{ $y := add 24 (mul $i 18) }}
+    {{- end }}
+  {{- else if eq $kind "contours" }}
+    {{- range $i, $colour := $palette }}
+      {{- $y := add 24 (mul $i 18) }}
       <path fill="{{ $colour }}" d="M -40 {{ $y }} C 180 {{ sub $y 28 }} 320 {{ add $y 28 }} 500 {{ $y }} S 820 {{ sub $y 28 }} 1040 {{ $y }} L 1040 220 L -40 220 Z" />
-    {{ end }}
-  {{ else if eq $kind "organic" }}
+    {{- end }}
+  {{- else if eq $kind "organic" }}
     <defs>
       <filter id="header-demo-goo" x="-150" y="-100" width="1300" height="400" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
         <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
         <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" />
       </filter>
     </defs>
-    {{ $layers := slice
+    {{- $layers := slice
       (dict "colour" 2 "count" 9 "rx" 90 "ry" 58 "offset" 0)
       (dict "colour" 0 "count" 8 "rx" 66 "ry" 44 "offset" 45)
       (dict "colour" 3 "count" 6 "rx" 48 "ry" 32 "offset" 85)
@@ -78,13 +76,13 @@
       (dict "colour" 6 "count" 4 "rx" 50 "ry" 35 "offset" 130)
       (dict "colour" 7 "count" 3 "rx" 34 "ry" 26 "offset" 170)
     }}
-    {{ range $layerIndex, $layer := $layers }}
+    {{- range $layerIndex, $layer := $layers }}
     <g fill="{{ index $palette .colour }}" filter="url(#header-demo-goo)">
-      {{ range $i := seq 0 (sub .count 1) }}
-        {{ $seed := add (mul $layerIndex 7) $i }}
+      {{- range $i := seq 0 (sub .count 1) }}
+        {{- $seed := add (mul $layerIndex 7) $i }}
         <ellipse data-seed="{{ $seed }}" cx="{{ add $layer.offset (mul $i (div 1000.0 $layer.count)) }}" cy="{{ add 50 (mod (mul $seed 29) 65) }}" rx="{{ $layer.rx }}" ry="{{ $layer.ry }}" />
-      {{ end }}
+      {{- end }}
     </g>
-    {{ end }}
-  {{ end }}
+    {{- end }}
+  {{- end }}
 </svg>
