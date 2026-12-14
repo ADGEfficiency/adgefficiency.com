@@ -3,12 +3,13 @@ id: about
 aliases:
   - /my-work/
 tags: []
+show_sidebar: false
 title: About
 ---
 
-**I'm Adam Green, an energy engineer turned data professional** 👋
+**I'm Adam Green, an energy engineer turned data professional, working on the energy transition** 👋
 
-I'm a data professional working on the energy transition. I enjoy building tools & creating models.
+I've been working in energy and data for over a decade. I enjoy building tools & creating models I can tune, play and experiment with. My vision for my career is one of supporting, building things people can use, and doing what I can to reduce climate emissions.
 
 I write this blog so I can better express ideas and concepts in conversations with friends and colleagues.
 
